@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>every flower led me to you — @arbinzaman</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='%23ff4fa3'/></svg>" />
+  </head>
+  <body>
+    <audio id="bg-music" src="./music.mp3" preload="auto" playsinline></audio>
+
+    <!-- Scrollable timeline track for full-bleed website mode (hidden in ?mode=reel / ?capture=1) -->
+    <div id="scroll-track" aria-hidden="true"></div>
+
+    <div id="stage">
+      <canvas id="webgl"></canvas>
+      <div id="bottom-vignette"></div>
+
+      <!-- Subtle top-right handle watermark -->
+      <div class="watermark watermark-top">@arbinzaman</div>
+
+      <!-- Minimal top-left sound & replay controls (hidden in ?capture=1 mode) -->
+      <div id="hud-controls" class="hud-hidden">
+        <button id="btn-mute" type="button" class="hud-btn" aria-label="Toggle sound" title="Toggle sound">
+          <svg class="icon-sound-on" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+        </button>
+        <button id="btn-replay" type="button" class="hud-btn" aria-label="Replay animation" title="Replay">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <polyline points="3 3 3 8 8 8" />
+          </svg>
+          <span class="replay-label">replay</span>
+        </button>
+      </div>
+
+      <!-- Romantic tap-to-open prompt for autoplay-safe music + animation lockstep -->
+      <div id="start-overlay" role="button" tabindex="0" aria-label="Tap to open your garden with music">
+        <div class="start-card">
+          <div class="start-pill">
+            <span class="start-sparkle"></span>
+            <span class="start-text">tap to open your garden</span>
+          </div>
+          <div class="start-hint">with sound &bull; scroll or watch</div>
+        </div>
+      </div>
+
+      <!-- Subtle bottom scroll progress indicator (website mode only) -->
+      <div id="scroll-indicator" aria-hidden="true">
+        <div class="scroll-hint" id="scroll-hint">scroll to explore</div>
+        <div class="scroll-bar-track">
+          <div id="scroll-progress-bar"></div>
+        </div>
+      </div>
+
+      <!-- Caption text centered above code editor panel -->
+      <div id="caption-wrap">
+        <div id="caption-pov">
+          <div class="pov-line-1">
+            <span class="pov-prefix">POV: </span><span class="pov-bold">you said you wanted flowers.</span>
+          </div>
+          <div class="pov-line-2">
+            he turned a whole garden into you
+            <svg class="butterfly-icon" viewBox="0 0 36 32" width="32" height="28" aria-hidden="true">
+              <defs>
+                <linearGradient id="bfWingL" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="55%" stop-color="#ff8a1f" />
+                  <stop offset="100%" stop-color="#e83f96" />
+                </linearGradient>
+                <linearGradient id="bfWingR" x1="1" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="55%" stop-color="#ff8a1f" />
+                  <stop offset="100%" stop-color="#e83f96" />
+                </linearGradient>
+              </defs>
+              <path d="M18 14 C13 4, 2 1, 2 10 C2 16, 10 18, 17 17 Z" fill="url(#bfWingL)" stroke="#1a1220" stroke-width="1.2" />
+              <path d="M17 17 C9 18, 4 23, 8 28 C12 31, 17 26, 18 20 Z" fill="#f97316" stroke="#1a1220" stroke-width="1.2" />
+              <path d="M18 14 C23 4, 34 1, 34 10 C34 16, 26 18, 19 17 Z" fill="url(#bfWingR)" stroke="#1a1220" stroke-width="1.2" />
+              <path d="M19 17 C27 18, 32 23, 28 28 C24 31, 19 26, 18 20 Z" fill="#f97316" stroke="#1a1220" stroke-width="1.2" />
+              <ellipse cx="18" cy="17" rx="1.6" ry="7.2" fill="#18121f" />
+              <path d="M17 10 Q14 5 12 4 M19 10 Q22 5 24 4" stroke="#f5d0fe" stroke-width="1.1" fill="none" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+
+        <div id="caption-final">every flower led me to you</div>
+      </div>
+
+      <!-- Dark rounded code editor panel (bottom ~30%) -->
+      <div id="code-panel">
+        <div class="editor-header">
+          <div class="mac-dots">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+          </div>
+          <div class="editor-title">her-garden &mdash; three.js</div>
+          <div class="editor-handle">@arbinzaman</div>
+        </div>
+
+        <div class="editor-body" id="editor-body"></div>
+
+        <div class="editor-footer">
+          <div class="footer-left">
+            <span class="live-dot"></span>
+            <span class="live-label">live</span>
+            <span class="lang-label">JavaScript</span>
+            <span class="cursor-pos" id="cursor-pos">Ln 1, Col 1</span>
+          </div>
+          <div class="footer-handle">@arbinzaman</div>
+        </div>
+      </div>
+
+      <!-- Subtle centered watermark below code panel -->
+      <div class="watermark watermark-bottom">@arbinzaman</div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

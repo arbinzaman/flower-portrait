@@ -1,0 +1,9 @@
+node_modules/
+dist/
+output/
+scripts/models/
+her.png
+her_closed.png
+reel.mp4
+.DS_Store
+*.log

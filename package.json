@@ -1,0 +1,21 @@
+{
+  "name": "her-garden-reel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "prepare:portrait": "py scripts/prepare_portrait.py",
+    "render:stills": "node scripts/render.mjs --stills",
+    "render:video": "node scripts/render.mjs --video"
+  },
+  "dependencies": {
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "playwright-core": "^1.50.0",
+    "vite": "^6.0.7"
+  }
+}

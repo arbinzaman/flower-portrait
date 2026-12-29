@@ -1,0 +1,721 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* =====================================================================
+   DEFAULT: Full-Bleed Responsive Scroll + Music Website (NO code panel)
+   ===================================================================== */
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  background: #040615;
+  color: #f8f5ff;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+#scroll-track {
+  width: 1px;
+  height: 650vh;
+  pointer-events: none;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: #040615;
+  z-index: 1;
+}
+
+#webgl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Hide code panel in website mode; shown ONLY in .reel-mode */
+body:not(.reel-mode) #code-panel {
+  display: none !important;
+}
+
+/* Subtle bottom feather so captions stay crisp over the full-bleed 3D scene */
+#bottom-vignette {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 36vh;
+  background: linear-gradient(
+    to bottom,
+    rgba(5, 6, 18, 0.0) 0%,
+    rgba(5, 6, 18, 0.34) 48%,
+    rgba(4, 5, 14, 0.78) 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Watermarks */
+.watermark {
+  position: absolute;
+  font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+  font-size: clamp(12px, 2.2vw, 15px);
+  letter-spacing: 0.05em;
+  color: rgba(242, 236, 255, 0.62);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  z-index: 6;
+}
+
+.watermark-top {
+  top: max(18px, env(safe-area-inset-top));
+  right: max(18px, env(safe-area-inset-right));
+}
+
+.watermark-bottom {
+  bottom: max(36px, calc(env(safe-area-inset-bottom) + 34px));
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: clamp(11px, 2vw, 13px);
+  color: rgba(226, 222, 245, 0.50);
+}
+
+/* Minimal translucent HUD controls (top-left) */
+#hud-controls {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 20;
+  transition: opacity 0.45s ease;
+}
+
+#hud-controls.hud-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hud-btn {
+  height: 38px;
+  min-width: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(12, 14, 28, 0.56);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: rgba(248, 240, 255, 0.88);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  opacity: 0.72;
+  font-family: "Cascadia Code", "Consolas", monospace;
+  font-size: 13px;
+  letter-spacing: 0.03em;
+  transition: opacity 0.25s ease, transform 0.2s ease, border-color 0.25s ease, box-shadow 0.35s ease;
+}
+
+.hud-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.hud-btn:hover,
+.hud-btn:active {
+  opacity: 1;
+  border-color: rgba(255, 130, 198, 0.70);
+  transform: scale(1.05);
+}
+
+#btn-mute {
+  padding: 0;
+  width: 38px;
+}
+
+#btn-mute .icon-sound-off {
+  display: none;
+}
+
+#btn-mute.is-muted .icon-sound-on {
+  display: none;
+}
+
+#btn-mute.is-muted .icon-sound-off {
+  display: block;
+}
+
+#btn-replay .replay-label {
+  display: none;
+}
+
+#btn-replay.is-finale {
+  opacity: 0.96;
+  border-color: rgba(255, 120, 195, 0.78);
+  box-shadow: 0 0 22px rgba(255, 79, 163, 0.44);
+}
+
+#btn-replay.is-finale .replay-label {
+  display: inline;
+}
+
+/* Romantic tap-to-open glass overlay */
+#start-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 44%, rgba(10, 8, 28, 0.18) 0%, rgba(4, 6, 18, 0.56) 100%);
+  cursor: pointer;
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.75s ease;
+  user-select: none;
+}
+
+#start-overlay.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.start-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 0 20px;
+}
+
+.start-pill {
+  padding: clamp(14px, 3.2vw, 20px) clamp(24px, 6vw, 40px);
+  border-radius: 999px;
+  background: rgba(16, 12, 34, 0.72);
+  border: 1.5px solid rgba(255, 138, 204, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 16px 48px rgba(0, 0, 0, 0.55),
+    0 0 38px rgba(255, 79, 163, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  animation: gentlePulse 2.6s ease-in-out infinite;
+}
+
+.start-sparkle {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff69b4;
+  box-shadow: 0 0 16px #ff69b4, 0 0 28px rgba(255, 180, 120, 0.7);
+  flex-shrink: 0;
+}
+
+.start-text {
+  font-family: "Georgia", "Palatino Linotype", serif;
+  font-style: italic;
+  font-size: clamp(20px, 4.8vw, 30px);
+  letter-spacing: 0.015em;
+  color: #fff6fb;
+  text-shadow: 0 2px 16px rgba(255, 105, 180, 0.45);
+  white-space: nowrap;
+}
+
+.start-hint {
+  font-family: "Cascadia Code", "Consolas", monospace;
+  font-size: clamp(11px, 2.5vw, 13px);
+  letter-spacing: 0.08em;
+  color: rgba(244, 228, 255, 0.80);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.88);
+}
+
+@keyframes gentlePulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow:
+      0 16px 48px rgba(0, 0, 0, 0.55),
+      0 0 32px rgba(255, 79, 163, 0.30),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+  50% {
+    transform: scale(1.03);
+    box-shadow:
+      0 18px 54px rgba(0, 0, 0, 0.58),
+      0 0 48px rgba(255, 79, 163, 0.52),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+}
+
+/* Minimal bottom scroll progress bar (website mode only) */
+#scroll-indicator {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(8px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+  z-index: 7;
+}
+
+.scroll-hint {
+  font-family: "Cascadia Code", "Consolas", monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(245, 228, 255, 0.62);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+  transition: opacity 0.6s ease;
+}
+
+.scroll-bar-track {
+  width: min(240px, 55vw);
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+#scroll-progress-bar {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff4fa3, #ffb84d, #b066ff);
+  box-shadow: 0 0 10px rgba(255, 79, 163, 0.85);
+}
+
+/* Captions centered near bottom (responsive in website mode) */
+#caption-wrap {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: clamp(72px, 10vh, 114px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  pointer-events: none;
+}
+
+#caption-pov {
+  text-align: center;
+  font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+  line-height: 1.32;
+  color: rgba(255, 250, 255, 0.96);
+  text-shadow:
+    0 3px 18px rgba(0, 0, 0, 0.92),
+    0 1px 4px rgba(0, 0, 0, 0.95);
+}
+
+.pov-line-1 {
+  font-size: clamp(18px, 3.8vw, 32px);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.pov-prefix {
+  font-weight: 400;
+  color: rgba(255, 246, 252, 0.92);
+}
+
+.pov-bold {
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.pov-line-2 {
+  margin-top: 4px;
+  font-size: clamp(18px, 3.8vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.008em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.butterfly-icon {
+  display: inline-block;
+  width: clamp(20px, 3.4vw, 30px);
+  height: auto;
+  transform: translateY(1px);
+  filter: drop-shadow(0 0 8px rgba(255, 110, 195, 0.65));
+}
+
+/* Final italic serif quote revealed left-to-right from 14.5s */
+#caption-final {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: "Georgia", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(26px, 5.2vw, 48px);
+  letter-spacing: 0.012em;
+  color: rgba(255, 248, 252, 0.98);
+  text-shadow:
+    0 0 24px rgba(255, 170, 222, 0.55),
+    0 3px 16px rgba(0, 0, 0, 0.92);
+  opacity: 0;
+  white-space: nowrap;
+}
+
+/* =====================================================================
+   REEL / CAPTURE MODE (?mode=reel or ?capture=1): Exact 1080x1920
+   with the dark rounded code editor panel intact!
+   ===================================================================== */
+html:has(body.reel-mode),
+body.reel-mode {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #02030a;
+}
+
+html:has(body.capture-mode),
+body.capture-mode {
+  width: 1080px;
+  height: 1920px;
+  display: block;
+  background: #040615;
+}
+
+body.reel-mode #scroll-track,
+body.reel-mode #scroll-indicator {
+  display: none !important;
+}
+
+body.capture-mode #start-overlay,
+body.capture-mode #hud-controls {
+  display: none !important;
+}
+
+body.reel-mode #stage {
+  position: relative;
+  inset: auto;
+  width: 1080px;
+  height: 1920px;
+  flex-shrink: 0;
+  transform-origin: center center;
+}
+
+body.reel-mode #bottom-vignette {
+  height: 760px;
+  background: linear-gradient(
+    to bottom,
+    rgba(5, 6, 18, 0.0) 0%,
+    rgba(5, 6, 18, 0.38) 28%,
+    rgba(5, 6, 18, 0.84) 56%,
+    rgba(4, 5, 14, 0.96) 76%,
+    rgba(4, 5, 12, 0.99) 100%
+  );
+}
+
+body.reel-mode .watermark {
+  font-size: 20px;
+  color: rgba(242, 236, 255, 0.72);
+}
+
+body.reel-mode .watermark-top {
+  top: 38px;
+  right: 40px;
+}
+
+body.reel-mode .watermark-bottom {
+  bottom: 24px;
+  font-size: 21px;
+  color: rgba(226, 222, 245, 0.62);
+}
+
+body.reel-mode #caption-wrap {
+  left: 36px;
+  right: 36px;
+  bottom: 575px;
+  height: 155px;
+}
+
+body.reel-mode .pov-line-1,
+body.reel-mode .pov-line-2 {
+  font-size: 38px;
+}
+
+body.reel-mode .pov-line-2 {
+  margin-top: 6px;
+  gap: 10px;
+}
+
+body.reel-mode .butterfly-icon {
+  width: 32px;
+  height: 28px;
+  transform: translateY(2px);
+}
+
+body.reel-mode #caption-final {
+  font-size: 56px;
+}
+
+body.reel-mode #hud-controls {
+  top: 32px;
+  left: 32px;
+  gap: 14px;
+}
+
+body.reel-mode .hud-btn {
+  height: 54px;
+  min-width: 54px;
+  padding: 0 18px;
+  font-size: 20px;
+}
+
+body.reel-mode #btn-mute {
+  width: 54px;
+}
+
+body.reel-mode .hud-btn svg {
+  width: 24px;
+  height: 24px;
+}
+
+body.reel-mode .start-card {
+  transform: translateY(-200px);
+  gap: 20px;
+}
+
+body.reel-mode .start-pill {
+  padding: 26px 48px;
+  gap: 18px;
+}
+
+body.reel-mode .start-sparkle {
+  width: 14px;
+  height: 14px;
+}
+
+body.reel-mode .start-text {
+  font-size: 40px;
+}
+
+body.reel-mode .start-hint {
+  font-size: 20px;
+}
+
+/* Dark rounded code editor panel (reel mode only) */
+#code-panel {
+  position: absolute;
+  left: 28px;
+  right: 28px;
+  bottom: 72px;
+  height: 478px;
+  background: rgba(11, 13, 24, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 24px;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 6;
+}
+
+.editor-header {
+  height: 58px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(18, 20, 34, 0.85);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  flex-shrink: 0;
+}
+
+.mac-dots {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.mac-dots .dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.mac-dots .red { background: #ff5f56; }
+.mac-dots .yellow { background: #ffbd2e; }
+.mac-dots .green { background: #27c93f; }
+
+.editor-title {
+  font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+  font-size: 21px;
+  color: rgba(212, 218, 240, 0.80);
+  letter-spacing: 0.01em;
+}
+
+.editor-handle {
+  font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+  font-size: 20px;
+  color: rgba(196, 204, 232, 0.76);
+}
+
+.editor-body {
+  flex: 1;
+  padding: 16px 26px 12px 18px;
+  font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  font-size: 24.5px;
+  line-height: 1.54;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow: hidden;
+  white-space: pre;
+}
+
+.code-line {
+  display: flex;
+  align-items: center;
+  height: 37.8px;
+}
+
+.ln {
+  width: 44px;
+  padding-right: 16px;
+  text-align: right;
+  color: rgba(128, 138, 175, 0.56);
+  font-size: 21px;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.code-content {
+  flex: 1;
+  display: block;
+  white-space: pre;
+  color: #e6ecff;
+  line-height: 37.8px;
+}
+
+/* Syntax highlighting */
+.tok-comment {
+  color: #7b87aa;
+  font-style: italic;
+}
+
+.tok-keyword {
+  color: #d08bff;
+}
+
+.tok-class {
+  color: #ffd369;
+}
+
+.tok-fn {
+  color: #76d4ff;
+}
+
+.tok-prop {
+  color: #f4c6ff;
+}
+
+.tok-str {
+  color: #8bf0b8;
+}
+
+.tok-num {
+  color: #ff9c5c;
+}
+
+.tok-punct {
+  color: #9bb0d4;
+}
+
+/* Hot-pink blinking cursor */
+.pink-cursor {
+  display: inline-block;
+  width: 11px;
+  height: 26px;
+  margin-left: 1px;
+  background: #ff4fa3;
+  border-radius: 2px;
+  box-shadow: 0 0 12px rgba(255, 79, 163, 0.85);
+  vertical-align: -5px;
+}
+
+.editor-footer {
+  height: 50px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(14, 16, 28, 0.92);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+  font-size: 18.5px;
+  color: rgba(178, 188, 218, 0.72);
+  flex-shrink: 0;
+}
+
+.footer-left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.live-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.9);
+  margin-right: -10px;
+}
+
+.live-label {
+  color: #7ef2be;
+}
+
+.lang-label {
+  color: rgba(188, 196, 224, 0.78);
+}
+
+.cursor-pos {
+  color: rgba(198, 206, 232, 0.82);
+}
+
+.footer-handle {
+  color: rgba(162, 172, 204, 0.60);
+}
