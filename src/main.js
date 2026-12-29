@@ -15,6 +15,7 @@ const DURATION = 18.1;
 async function init() {
   const params = new URLSearchParams(window.location.search);
   const isCapture = params.get('capture') === '1';
+  const isRecord = params.get('record') === '1';
   const isReel = isCapture || params.get('mode') === 'reel';
 
   if (isReel) document.body.classList.add('reel-mode');
@@ -22,14 +23,14 @@ async function init() {
 
   const initW = isReel ? REEL_W : window.innerWidth;
   const initH = isReel ? REEL_H : window.innerHeight;
-  const dpr = isReel ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = isReel ? 1 : Math.min(window.devicePixelRatio || 1, isRecord ? 4 : 2);
 
   const canvas = document.getElementById('webgl');
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
     powerPreference: 'high-performance',
-    preserveDrawingBuffer: isCapture,
+    preserveDrawingBuffer: isCapture || isRecord,
   });
   renderer.setPixelRatio(dpr);
   renderer.setSize(initW, initH, false);
@@ -110,6 +111,30 @@ async function init() {
   const scrollBar = document.getElementById('scroll-progress-bar');
   const scrollHint = document.getElementById('scroll-hint');
 
+  const updateProgressUI = (t) => {
+    if (isReel || !scrollBar) return;
+    const pct = Math.max(0, Math.min(100, (t / DURATION) * 100));
+    scrollBar.style.width = `${pct.toFixed(2)}%`;
+    if (scrollHint) {
+      scrollHint.style.opacity = t > 1.2 ? '0' : '1';
+    }
+  };
+
+  // Deterministic 4K 60fps website recording mode (?record=1)
+  if (isRecord) {
+    startOverlay.classList.add('is-hidden');
+    hudControls.classList.remove('hud-hidden');
+    window.setRecordTime = (t) => {
+      const sec = Math.max(0, Number(t) || 0);
+      renderAtTime(sec);
+      updateProgressUI(sec);
+      btnReplay.classList.toggle('is-finale', sec >= 17.8);
+      return sec;
+    };
+    window.setRecordTime(0.0);
+    return;
+  }
+
   const handleResize = () => {
     if (isReel) {
       const s = Math.min(window.innerWidth / REEL_W, window.innerHeight / REEL_H);
@@ -140,15 +165,6 @@ async function init() {
   let idleTime = 0;
   let lastNow = performance.now();
   let lastAutoScrollY = 0;
-
-  const updateProgressUI = (t) => {
-    if (isReel || !scrollBar) return;
-    const pct = Math.max(0, Math.min(100, (t / DURATION) * 100));
-    scrollBar.style.width = `${pct.toFixed(2)}%`;
-    if (scrollHint) {
-      scrollHint.style.opacity = t > 1.2 ? '0' : '1';
-    }
-  };
 
   const setScrollProgress = (t) => {
     if (isReel) return;

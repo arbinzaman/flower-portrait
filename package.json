@@ -8,7 +8,8 @@
     "build": "vite build",
     "prepare:portrait": "py scripts/prepare_portrait.py",
     "render:stills": "node scripts/render.mjs --stills",
-    "render:video": "node scripts/render.mjs --video"
+    "render:video": "node scripts/render.mjs --video",
+    "record:4k": "node scripts/record_4k.mjs"
   },
   "dependencies": {
     "three": "^0.172.0"

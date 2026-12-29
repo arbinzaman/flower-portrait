@@ -1,6 +1,7 @@
 node_modules/
 dist/
 output/
+videos/
 scripts/models/
 her.png
 her_closed.png

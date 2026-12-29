@@ -67,10 +67,11 @@ const DreamyLensShader = {
 };
 
 export function createPostProcessing(renderer, scene, camera, width = 1080, height = 1920) {
+  const isHighRes = width * height > 3_000_000;
   const maxSamples = renderer.capabilities.maxSamples || 0;
   const renderTarget = new THREE.WebGLRenderTarget(width, height, {
     type: THREE.HalfFloatType,
-    samples: Math.min(4, maxSamples),
+    samples: isHighRes ? 0 : Math.min(4, maxSamples),
   });
 
   const composer = new EffectComposer(renderer, renderTarget);
